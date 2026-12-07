@@ -1,0 +1,77 @@
+package com.curugcipendok.app.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Surface & Neutral Colors (Highland Mist & Wet Basalt)
+val HighlandMist = Color(0xFFF3F5F2)
+val PureCloud = Color(0xFFFFFFFF)
+val SoftNeutral = Color(0xFFE6ECE8)
+val BasaltForest = Color(0xFF16201A)
+val BasaltSurface = Color(0xEB1D2B23)
+val BasaltCard = Color(0xFF223229)
+val GlassSheetDark = Color(0xE616201A)
+val GlassChipFill = Color(0x17FFFFFF)
+val GlassChipBorder = Color(0x29FFFFFF)
+val GlassCircleOverlay = Color(0x24FFFFFF)
+
+// Focal Accent & Telemetry Colors
+val FernLime = Color(0xFF8EEB65)
+val FernInkDark = Color(0xFF111E15)
+val FernSubDark = Color(0xFF1B3322)
+val FernTintSubtle = Color(0x1F111E15)
+val CurugTealLight = Color(0xFF0F766E)
+val CurugTealDark = Color(0xFF4FD1C5)
+
+// Typography Ink Colors
+val InkPrimary = Color(0xFF141D18)
+val InkSecondary = Color(0xFF47574E)
+val InkMuted = Color(0xFF55665C)
+val DarkTextPrimary = Color(0xFFF3F6F3)
+val DarkTextSecondary = Color(0xFFB5C4BA)
+val BorderLight = Color(0xFFE1E8E3)
+
+// Semantic Warning / Offline Colors
+val WarnSurface = Color(0xFFFEF3C7)
+val WarnInk = Color(0xFF92400E)
+val WarnIcon = Color(0xFFB45309)
+
+// Figma 1:1 Surface, Glass & Hairline Tokens
+val NavDockGlass = Color(0x1416201A)
+val NavDockSolid = Color(0xFFE2E6E2)
+val CardBorderSubtle = Color(0x0F141D18)
+val CardBorderLight = Color(0x14141D18)
+val DividerHairline = Color(0x1F141D18)
+val ImageBorderSubtle = Color(0x1A141D18)
+val FernCircleOverlay = Color(0x1A111E15)
+val DarkCircleOverlay = Color(0x1FFFFFFF)
+val DarkTextMuted = Color(0xFF9AB0A3)
+val GlassButtonDark = Color(0xC218231D)
+val GlassButtonBorder = Color(0x38FFFFFF)
+val StatusPillBg = Color(0xCC18231D)
+val StatusPillBorder = Color(0x2EFFFFFF)
+val MoonlightBlue = Color(0xFF7BA8FF)
+val MoonlightBorder = Color(0x597BA8FF)
+val MoonlightPillBg = Color(0xD6141E19)
+val NightSheetBg = Color(0xE5141D18)
+val NightSummaryGlass = Color(0x12FFFFFF)
+val ChipGlassFill = Color(0x14FFFFFF)
+val ChipGlassFillLight = Color(0x1AFFFFFF)
+val ChipGlassBorder = Color(0x24FFFFFF)
+val SyncIconSurface = Color(0xFFE6F4EC)
+
+// Frosted Liquid Glass Tokens
+val LiquidGlassTintTop = Color(0x8CFFFFFF)
+val LiquidGlassTintMid = Color(0x52D6DFDA)
+val LiquidGlassTintBottom = Color(0x6BC4CFC9)
+val LiquidGlassSmokeOverlay = Color(0x1C141D18)
+val LiquidGlassSheenTop = Color(0x80FFFFFF)
+val LiquidGlassSheenMid = Color(0x1AFFFFFF)
+val LiquidGlassRimTop = Color(0xF2FFFFFF)
+val LiquidGlassRimSide = Color(0x66FFFFFF)
+val LiquidGlassRimDepth = Color(0x3D141D18)
+val LiquidGlassRimBottom = Color(0xB8FFFFFF)
+val LiquidGlassShadow = Color(0x38101A14)
+val LiquidGlassActivePill = Color(0xE8FFFFFF)
+val LiquidGlassActiveRimTop = Color(0xFFFFFFFF)
+val LiquidGlassActiveRimBottom = Color(0x66FFFFFF)
+val LiquidGlassInactiveIcon = Color(0xFF2E3D34)

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Curug Cipendok Line Logo (exported from Figma node 54:516), optically centered inside 66dp Adaptive Icon safe zone -->
+    <group
+        android:translateX="6.88"
+        android:translateY="5.22"
+        android:scaleX="0.184"
+        android:scaleY="0.184">
+        <path
+            android:pathData="M224,132C176,184 138,234 138,288C138,319.296 150.432,349.309 172.561,371.439C194.691,393.568 224.704,406 256,406C278.812,406.001 301.135,399.389 320.267,386.966C339.4,374.542 354.521,356.839 363.8,336"
+            android:strokeWidth="22"
+            android:strokeColor="#FFF3F5F2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M198,224V288C198,303.383 204.111,318.135 214.988,329.012C225.865,339.889 240.617,346 256,346C267.214,346.004 278.189,342.756 287.596,336.651C297.002,330.545 304.437,321.844 309,311.6"
+            android:strokeWidth="22"
+            android:strokeColor="#FFF3F5F2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M266.845,126.616C265.987,117.335 274.962,110.582 283.623,114.028C340.203,136.537 379.04,184.25 385.155,250.384C386.013,259.665 377.038,266.418 368.377,262.972C311.797,240.463 272.96,192.75 266.845,126.616Z"
+            android:fillColor="#FF8EEB65" />
+    </group>
+</vector>

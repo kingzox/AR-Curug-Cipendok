@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68e1a513db3124b47aa836c28354dfc8, type: 3}
+  m_Name: CurugSpriteLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::CurugSpriteLibrary
+  rounded28: {fileID: 21300000, guid: 4665e4e28c30ad048812613772d152af, type: 3}
+  rounded24: {fileID: 21300000, guid: 0fa9dc266e5994942bb4c0c239ef75be, type: 3}
+  rounded16: {fileID: 21300000, guid: 065ed442fb41a734382cff5f19d69be1, type: 3}
+  rounded12: {fileID: 21300000, guid: 20f56fc7655421b40845ce613c58a53f, type: 3}
+  outline28: {fileID: 21300000, guid: 47b887fe011c10d459e9e3390960b55b, type: 3}
+  outline24: {fileID: 21300000, guid: 315de86894e43a341a523dff0501c56c, type: 3}
+  outline16: {fileID: 21300000, guid: c5bff0ec9a9f13d42a7ffe00aa07c50a, type: 3}
+  circle: {fileID: 21300000, guid: 35d7f0034e192fc42b58e1e204726e8c, type: 3}
+  circleOutline: {fileID: 21300000, guid: 77f6c491e077bb94cb580c7f27781f62, type: 3}
+  topScrim: {fileID: 21300000, guid: d413b3d18a49c3241b3de937a4a4853a, type: 3}
+  heroPreviewSiang: {fileID: 21300000, guid: 6ed3061ac9da9ff4fa27b348f8a38b72, type: 3}
+  iconBack: {fileID: 21300000, guid: 52f2a462d901451449a416cafcd2a9c4, type: 3}
+  iconChevronRight: {fileID: 21300000, guid: 3c0702191197dcc4c88734da327e72c8, type: 3}
+  iconChevronDown: {fileID: 21300000, guid: f9902da233c0ce6489c276e73ad2cf20, type: 3}
+  iconCheck: {fileID: 21300000, guid: 6ff2e702a197e284c849257888bea853, type: 3}
+  iconClose: {fileID: 21300000, guid: 95b3784f07393b544be68decfc3ca4e7, type: 3}
+  iconPlus: {fileID: 21300000, guid: bd10b96c966528846a53cca296d6a367, type: 3}
+  iconMinus: {fileID: 21300000, guid: 84a7b0bd9a632ee4c8e8e47ef5730429, type: 3}
+  iconMore: {fileID: 21300000, guid: 4235ccda9ac89964d8e44be649b59923, type: 3}
+  iconHome: {fileID: 21300000, guid: 943d53738cba43d4fbba2fdde16e96eb, type: 3}
+  iconCube: {fileID: 21300000, guid: 0d624a3994f3d8945897df11c7bce1b5, type: 3}
+  iconRain: {fileID: 21300000, guid: 2130b73b4314aaa49aed012e4efb5e16, type: 3}
+  iconStorm: {fileID: 21300000, guid: 7d2e27282d1f98b4a83ad373db71b355, type: 3}
+  iconSun: {fileID: 21300000, guid: 40dbceb3db130f14e81ef498fde27e9e, type: 3}
+  iconMoon: {fileID: 21300000, guid: 4c154b862178df1479d7310afbe33474, type: 3}
+  iconSliders: {fileID: 21300000, guid: 46bb9901eddc89643b34f1d2091a97da, type: 3}
+  iconVolumeOn: {fileID: 21300000, guid: 54f4a91e0c8871346810bc01313ada0a, type: 3}
+  iconVolumeOff: {fileID: 21300000, guid: 0c25fea930e1b554dbbaaa7670cafa48, type: 3}
+  iconCamera: {fileID: 21300000, guid: db898ffbb8b40d34ba9760dadae286b3, type: 3}
+  iconRefresh: {fileID: 21300000, guid: 67005ab13c3e45c4ca032c2ac087e0cc, type: 3}
+  iconWifiOff: {fileID: 21300000, guid: 28d70d8d19c41f74880ad93541455cce, type: 3}
+  iconSatellite: {fileID: 21300000, guid: ae2cfb81a76a83b4f87ff5aade2c6238, type: 3}
+  iconScan: {fileID: 21300000, guid: 52d4ab38b0d4a524295d76c09bb16922, type: 3}
+  iconDroplet: {fileID: 21300000, guid: f84077fa15e0b6d49be4803648bcdfbc, type: 3}
+  iconClock: {fileID: 21300000, guid: a088f7779a4b4054990160aa85d9cb3e, type: 3}
+  dmSansRegular: {fileID: 11400000, guid: b513f72a73a62464b951321290b9987d, type: 2}
+  dmSansMedium: {fileID: 11400000, guid: 090cb17ba749c564289ea79cee50e7de, type: 2}
+  dmSansSemiBold: {fileID: 11400000, guid: 7922bdafc074da44b87b124491e54b40, type: 2}
+  dmSansBold: {fileID: 11400000, guid: 46674c4da94b45e45bccb775165077fb, type: 2}
+  ibmPlexMonoRegular: {fileID: 11400000, guid: 794bf58e4c3450a4b84b7acefd322308, type: 2}
+  ibmPlexMonoMedium: {fileID: 11400000, guid: 8ab6e15a978fd0e4eb9feee3423391fb, type: 2}
+  ibmPlexMonoSemiBold: {fileID: 11400000, guid: 6e589cba46895aa47b5815a5eafed702, type: 2}

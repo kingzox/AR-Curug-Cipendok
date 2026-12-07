@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Env_TreeAtlas
+  m_Shader: {fileID: 4800000, guid: 7ddd75ec32a9dc64e9a23a127e9da1d4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2450
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: c7dfe9887cac75e469892a7d8db1f57a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 3352aaedda7625345831436461789e3e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BaseAO: 0.66
+    - _BumpScale: 1
+    - _Cutoff: 0.48
+    - _GreenBoost: 0.52
+    - _Smoothness: 0.14
+    - _SwayAmount: 0.25
+    - _SwayFrequency: 1.3
+    - _SwayHeight: 18
+    - _SwayMaskMode: 1
+    - _Translucency: 0.28
+    - _UpNormalBlend: 0.28
+    m_Colors:
+    - _BaseColor: {r: 0.74, g: 0.9, b: 0.62, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,0 +1,50 @@
+# Unity generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/GeneratedAssets/
+/.utmp/
+
+# IDE & build artifacts
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+.vsconfig
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.apk
+*.aab
+*.unitypackage
+*.app
+.vs/
+.idea/
+
+# Temporary Unity folders & analysis dumps
+Assets/Temp/
+Assets/Temp.meta
+Assets/UnitySkillsTests_Temp/
+Assets/UnitySkillsTests_Temp.meta
+Assets/_Recovery/
+Assets/_Recovery.meta
+**/graphify-out/
+**/graphify-out.meta
+
+# Raw Blender master GLB (827 MB, exceeds GitHub 100 MB limit; optimized mobile meshes are in Assets/Meshes/)
+Assets/curug baked.glb
+Assets/curug baked.glb.meta

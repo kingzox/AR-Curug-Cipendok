@@ -1,0 +1,65 @@
+# Android & Gradle
+*.iml
+.gradle/
+.kotlin/
+.idea/
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+
+# Generated Unity as a Library export (re-generate via Unity: Tools > Curug AR > 12. Prepare & Export UaaL)
+/UnityExport/
+
+# Raw working media, backups, thesis draft, and temporary scratch files (excluded from Git)
+/Backup_CurugCipendok_PreSetup/
+/curug cipendok/
+/RENCANA_PERUBAHAN.md
+/Fitur Aplikasi AR Curug Cipendok - Google Gemini.pdf
+/DRAF_SKRIPSI_BAB_4_DAN_5.md
+/docs/Draf_Skripsi_Bab_4_dan_5_Curug_Cipendok_AR.pdf
+
+# Unity generated & cache directories (redundant safety net for CurugCipendok/)
+CurugCipendok/Library/
+CurugCipendok/Temp/
+CurugCipendok/Obj/
+CurugCipendok/Build/
+CurugCipendok/Builds/
+CurugCipendok/Logs/
+CurugCipendok/UserSettings/
+CurugCipendok/MemoryCaptures/
+CurugCipendok/Recordings/
+CurugCipendok/GeneratedAssets/
+CurugCipendok/.utmp/
+CurugCipendok/.vs/
+CurugCipendok/.idea/
+CurugCipendok/*.csproj
+CurugCipendok/*.unityproj
+CurugCipendok/*.sln
+CurugCipendok/*.slnx
+CurugCipendok/.vsconfig
+
+# Unity temporary & oversized raw master assets (>100 MB GitHub limit)
+CurugCipendok/Assets/curug baked.glb
+CurugCipendok/Assets/curug baked.glb.meta
+CurugCipendok/Assets/Temp/
+CurugCipendok/Assets/Temp.meta
+CurugCipendok/Assets/UnitySkillsTests_Temp/
+CurugCipendok/Assets/UnitySkillsTests_Temp.meta
+CurugCipendok/Assets/_Recovery/
+CurugCipendok/Assets/_Recovery.meta
+**/graphify-out/
+**/graphify-out.meta
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
