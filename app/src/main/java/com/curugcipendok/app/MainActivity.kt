@@ -192,6 +192,10 @@ class MainActivity : UnityPlayerGameActivity() {
             stateController.onCameraPermissionResult(true)
             return
         }
-        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        try {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        } catch (_: Throwable) {
+            stateController.onCameraPermissionResult(false)
+        }
     }
 }

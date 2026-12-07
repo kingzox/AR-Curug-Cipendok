@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.XR.ARFoundation;
 
 /// <summary>
 /// EditMode unit tests untuk helper parsing & serialisasi JSON pada CurugNativeBridge.
@@ -181,6 +182,30 @@ public class CurugNativeBridgeTests
     {
         bool ok = CurugNativeBridge.TryParseGestureMode(raw, out _);
         Assert.IsFalse(ok);
+    }
+
+    [Test]
+    public void ShouldTriggerFallbackWebCam_RespectsPermissionARCoreWarmupAndUnsupportedStates()
+    {
+        // Never fallback without camera permission or when ARCore already delivered a frame
+        Assert.IsFalse(CurugNativeBridge.ShouldTriggerFallbackWebCam(ARSessionState.Unsupported, 10f, hasCameraPermission: false, hasArCoreFrame: false));
+        Assert.IsFalse(CurugNativeBridge.ShouldTriggerFallbackWebCam(ARSessionState.Unsupported, 10f, hasCameraPermission: true, hasArCoreFrame: true));
+
+        // Immediately fallback on Unsupported / NeedsInstall when permitted
+        Assert.IsTrue(CurugNativeBridge.ShouldTriggerFallbackWebCam(ARSessionState.Unsupported, 0.1f, hasCameraPermission: true, hasArCoreFrame: false));
+#pragma warning disable CS0618
+        Assert.IsTrue(CurugNativeBridge.ShouldTriggerFallbackWebCam(ARSessionState.NeedsInstall, 0.1f, hasCameraPermission: true, hasArCoreFrame: false));
+        Assert.IsFalse(CurugNativeBridge.ShouldTriggerFallbackWebCam(ARSessionState.Installing, 10f, hasCameraPermission: true, hasArCoreFrame: false));
+#pragma warning restore CS0618
+
+        // Do not collide with ARCore during cold-start warmup (< 5.0s) or active SessionTracking
+        Assert.IsFalse(CurugNativeBridge.ShouldTriggerFallbackWebCam(ARSessionState.SessionInitializing, 1.5f, hasCameraPermission: true, hasArCoreFrame: false));
+        Assert.IsFalse(CurugNativeBridge.ShouldTriggerFallbackWebCam(ARSessionState.Ready, 4.9f, hasCameraPermission: true, hasArCoreFrame: false));
+        Assert.IsFalse(CurugNativeBridge.ShouldTriggerFallbackWebCam(ARSessionState.SessionTracking, 10f, hasCameraPermission: true, hasArCoreFrame: false));
+
+        // Fallback cleanly if ARCore stays stuck past timeout without tracking
+        Assert.IsTrue(CurugNativeBridge.ShouldTriggerFallbackWebCam(ARSessionState.SessionInitializing, 5.0f, hasCameraPermission: true, hasArCoreFrame: false));
+        Assert.IsTrue(CurugNativeBridge.ShouldTriggerFallbackWebCam(ARSessionState.None, 5.1f, hasCameraPermission: true, hasArCoreFrame: false));
     }
 }
 #endif

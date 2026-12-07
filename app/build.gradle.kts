@@ -6,13 +6,13 @@ plugins {
 android {
     namespace = "com.curugcipendok.app"
     compileSdk {
-        version = release(37)
+        version = release(36)
     }
 
     defaultConfig {
         applicationId = "com.curugcipendok.app"
         minSdk = 26
-        targetSdk = 37
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 

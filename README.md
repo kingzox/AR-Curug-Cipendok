@@ -2,7 +2,7 @@
 
 Hybrid **Android (Kotlin + Jetpack Compose)** and **Unity 6 (`Unity as a Library` / UaaL)** markerless Augmented Reality application simulating the 92 m Curug Cipendok waterfall (Mount Slamet, Banyumas) with live weather telemetry, procedural water/foliage shaders, and 5-layer spatial ambience.
 
-`Android 8.0+ (minSdk 26 / targetSdk 37)` · `ARM64 (arm64-v8a)` · `Kotlin 2.2.10` · `Compose BOM 2026.02.01` · `Unity 6000.3.28f1` · `URP 17.3.0` · `ARFoundation & ARCore 6.7.1`
+`Android 8.0+ (minSdk 26 / targetSdk 35)` · `ARM64 (arm64-v8a)` · `Kotlin 2.2.10` · `Compose BOM 2026.02.01` · `Unity 6000.3.28f1` · `URP 17.3.0` · `ARFoundation & ARCore 6.7.1`
 
 ---
 
@@ -61,7 +61,7 @@ flowchart LR
 
 ### Prerequisites
 - **JDK:** 17
-- **Android SDK:** `compileSdk 37`, `minSdk 26`, NDK `27.2.12479018`
+- **Android SDK:** `compileSdk 36`, `minSdk 26`, `targetSdk 35`, NDK `27.2.12479018`
 - **Unity (only if modifying 3D/C# assets):** Unity `6000.3.28f1` with Android Build Support (IL2CPP + ARM64)
 
 ### 1. Android Build & JVM Tests (`app/` changes only)
@@ -103,7 +103,7 @@ Remove-Item "app\build\outputs\apk\release\*.apk" -Force -ErrorAction SilentlyCo
 
 | Suite / Check | Result |
 | :--- | :--- |
-| Unity EditMode (`Assembly-CSharp-Editor`) | `98 / 98` passed |
+| Unity EditMode (`Assembly-CSharp-Editor`) | `99 / 99` passed |
 | Android JVM Unit Tests (`:app:testDebugUnitTest`) | `19 / 19` passed |
 | Open-Meteo Live Endpoint Check (10 requests) | `10 / 10` `HTTP 200`, avg `0.907 s` |
 | Release APK (`app/build/outputs/apk/release/app-release.apk`) | `74.93 MB`, `apksigner verify` `EXITCODE=0` |

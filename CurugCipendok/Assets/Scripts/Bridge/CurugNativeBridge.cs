@@ -22,6 +22,7 @@ public class CurugNativeBridge : MonoBehaviour
     public const string ReceiverClassName = "com.curugcipendok.app.bridge.UnityBridgeReceiver";
     public const string ViewModeDiorama3D = "diorama3d";
     public const string ViewModeARCamera = "arcamera";
+    public const float ARCoreFallbackTimeoutSeconds = 5.0f;
     public static readonly Color FallbackBackgroundColor = Color.white;
 
     public static CurugNativeBridge Instance { get; private set; }
@@ -95,6 +96,9 @@ public class CurugNativeBridge : MonoBehaviour
     private WebCamTexture fallbackWebCam;
     private GameObject webcamQuadGo;
     private Material webcamQuadMat;
+    private Coroutine fallbackWebCamCoroutine;
+    private bool isStartingFallbackWebCam;
+    private bool fallbackWebCamFailed;
     private bool IsFallbackWebCamActive => fallbackWebCam != null && fallbackWebCam.isPlaying;
 #if UNITY_ANDROID && !UNITY_EDITOR
     private bool lastKnownCameraPermission;
@@ -159,13 +163,19 @@ public class CurugNativeBridge : MonoBehaviour
         }
 
         AudioListener.pause = !isSceneActive;
-        ApplyViewMode();
+        if (!restartSessionPending && !isStartingFallbackWebCam)
+        {
+            ApplyViewMode();
+        }
     }
 
     void OnApplicationFocus(bool hasFocus)
     {
         if (!hasFocus) return;
-        ApplyViewMode();
+        if (!restartSessionPending && !isStartingFallbackWebCam)
+        {
+            ApplyViewMode();
+        }
         CheckCameraPermissionTransition();
         arSessionMonitor?.EvaluateStatus();
         EmitStateSnapshot();
@@ -199,17 +209,20 @@ public class CurugNativeBridge : MonoBehaviour
             {
                 UpdateFallbackWebCamQuadLayout();
             }
-            else if (!hasArCoreCameraFrame && HasAndroidCameraPermission())
+            else if (!hasArCoreCameraFrame &&
+                     !isStartingFallbackWebCam &&
+                     !fallbackWebCamFailed &&
+                     !restartSessionPending &&
+                     HasAndroidCameraPermission())
             {
                 arCameraWaitTimer += Time.unscaledDeltaTime;
-                ARSessionState state = ARSession.state;
-#pragma warning disable CS0618
-                bool arUnsupported = state == ARSessionState.Unsupported || state == ARSessionState.NeedsInstall;
-#pragma warning restore CS0618
-                if (arUnsupported || arCameraWaitTimer >= 1.5f)
+                if (ShouldTriggerFallbackWebCam(
+                        ARSession.state,
+                        arCameraWaitTimer,
+                        hasCameraPermission: true,
+                        hasArCoreFrame: false))
                 {
-                    StartFallbackWebCam();
-                    EmitStateSnapshot();
+                    TriggerFallbackWebCam();
                 }
             }
         }
@@ -316,6 +329,15 @@ public class CurugNativeBridge : MonoBehaviour
 #endif
     }
 
+    private void DisableARSubsystems()
+    {
+        if (arCameraBackground != null) arCameraBackground.enabled = false;
+        if (arCameraManager != null) arCameraManager.enabled = false;
+        if (arPlaneManager != null) arPlaneManager.enabled = false;
+        if (trackedPoseDriver != null) trackedPoseDriver.enabled = false;
+        if (arSession != null) arSession.enabled = false;
+    }
+
     private void ApplyViewMode()
     {
         EnsureServices();
@@ -335,10 +357,7 @@ public class CurugNativeBridge : MonoBehaviour
         if (!isSceneActive)
         {
             StopFallbackWebCam();
-            if (arCameraBackground != null) arCameraBackground.enabled = false;
-            if (arSession != null) arSession.enabled = false;
-            if (arPlaneManager != null) arPlaneManager.enabled = false;
-            if (trackedPoseDriver != null) trackedPoseDriver.enabled = false;
+            DisableARSubsystems();
             return;
         }
 
@@ -346,10 +365,7 @@ public class CurugNativeBridge : MonoBehaviour
         {
             // Mode Diorama 3D: background putih bersih, kamera mati, pose kamera terkunci stabil
             StopFallbackWebCam();
-            if (arCameraBackground != null) arCameraBackground.enabled = false;
-            if (arSession != null) arSession.enabled = false;
-            if (arPlaneManager != null) arPlaneManager.enabled = false;
-            if (trackedPoseDriver != null) trackedPoseDriver.enabled = false;
+            DisableARSubsystems();
 
             if (cam != null)
             {
@@ -370,14 +386,45 @@ public class CurugNativeBridge : MonoBehaviour
             return;
         }
 
-        // Mode Kamera AR: tracking aktif, kamera nyata (ARCore atau WebCamTexture fallback)
-        arCameraWaitTimer = 0f;
-        arPlacementController?.SetViewMode(diorama3DMode: false);
-        if (trackedPoseDriver != null) trackedPoseDriver.enabled = true;
-        if (arPlaneManager != null) arPlaneManager.enabled = true;
-        if (arSession != null) arSession.enabled = true;
+        // Jangan pernah mengaktifkan ARSession sebelum izin kamera Android benar-benar disetujui
+        // (mencegah UnityAndroidPermissions.RequestPermissionAsync memanggil FragmentTransaction.commit setelah onSaveInstanceState)
+        if (!HasAndroidCameraPermission())
+        {
+            StopFallbackWebCam();
+            DisableARSubsystems();
+            return;
+        }
 
-        EnsureARCameraReady();
+        // Bila fallback WebCamTexture sudah aktif atau sedang dinyalakan, jangan nyalakan ulang ARSession agar Camera2 tidak bentrok
+        if (IsFallbackWebCamActive || isStartingFallbackWebCam)
+        {
+            arPlacementController?.SetViewMode(diorama3DMode: false);
+            return;
+        }
+
+        // Mode Kamera AR: tracking aktif, kamera nyata (ARCore atau WebCamTexture fallback setelah ARCore nonaktif)
+        arCameraWaitTimer = 0f;
+        fallbackWebCamFailed = false;
+        arPlacementController?.SetViewMode(diorama3DMode: false);
+
+        try
+        {
+            if (arSession != null)
+            {
+                arSession.attemptUpdate = false;
+                if (!arSession.enabled) arSession.enabled = true;
+            }
+            if (trackedPoseDriver != null) trackedPoseDriver.enabled = true;
+            if (arPlaneManager != null) arPlaneManager.enabled = true;
+
+            EnsureARCameraReady();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[CurugNativeBridge] Gagal mengaktifkan ARCore, beralih ke fallback kamera: {ex.Message}");
+            TriggerFallbackWebCam();
+        }
+
         if (arPlacementController != null && arPlacementController.IsPlaced && !arPlacementController.HasActiveARAnchor)
         {
             arPlacementController.CenterDioramaForFixedCamera();
@@ -386,7 +433,8 @@ public class CurugNativeBridge : MonoBehaviour
 
     private void EnsureARCameraReady()
     {
-        if (!isSceneActive || !isLiveCameraMode) return;
+        if (!isSceneActive || !isLiveCameraMode || !HasAndroidCameraPermission()) return;
+        if (IsFallbackWebCamActive || isStartingFallbackWebCam) return;
 
         if (arCameraManager != null)
         {
@@ -415,6 +463,35 @@ public class CurugNativeBridge : MonoBehaviour
         }
     }
 
+    private void TriggerFallbackWebCam()
+    {
+        if (!isActiveAndEnabled || isStartingFallbackWebCam || IsFallbackWebCamActive || fallbackWebCamFailed) return;
+        if (!isSceneActive || !isLiveCameraMode || !HasAndroidCameraPermission()) return;
+        fallbackWebCamCoroutine = StartCoroutine(StartFallbackWebCamRoutine());
+    }
+
+    private IEnumerator StartFallbackWebCamRoutine()
+    {
+        isStartingFallbackWebCam = true;
+
+        // Matikan penuh ARCore terlebih dahulu lalu tunggu 2 frame agar hardware Camera2 dilepas bersih sebelum WebCamTexture dibuka
+        DisableARSubsystems();
+        yield return null;
+        yield return null;
+
+        if (!isSceneActive || !isLiveCameraMode || !HasAndroidCameraPermission() || hasArCoreCameraFrame)
+        {
+            isStartingFallbackWebCam = false;
+            fallbackWebCamCoroutine = null;
+            yield break;
+        }
+
+        StartFallbackWebCam();
+        isStartingFallbackWebCam = false;
+        fallbackWebCamCoroutine = null;
+        EmitStateSnapshot();
+    }
+
     private void StartFallbackWebCam()
     {
         if (!isSceneActive || !isLiveCameraMode || IsFallbackWebCamActive) return;
@@ -424,35 +501,45 @@ public class CurugNativeBridge : MonoBehaviour
 #else
         if (!HasAndroidCameraPermission()) return;
 
-        WebCamDevice[] devices = WebCamTexture.devices;
-        if (devices == null || devices.Length == 0) return;
-
-        string selectedDevice = devices[0].name;
-        for (int i = 0; i < devices.Length; i++)
+        try
         {
-            if (!devices[i].isFrontFacing)
+            DisableARSubsystems();
+
+            WebCamDevice[] devices = WebCamTexture.devices;
+            if (devices == null || devices.Length == 0)
             {
-                selectedDevice = devices[i].name;
-                break;
+                fallbackWebCamFailed = true;
+                return;
             }
-        }
 
-        if (fallbackWebCam == null)
-        {
-            fallbackWebCam = new WebCamTexture(selectedDevice, 1280, 720, 30);
-        }
-        if (!fallbackWebCam.isPlaying)
-        {
-            fallbackWebCam.Play();
-        }
+            string selectedDevice = devices[0].name;
+            for (int i = 0; i < devices.Length; i++)
+            {
+                if (!devices[i].isFrontFacing)
+                {
+                    selectedDevice = devices[i].name;
+                    break;
+                }
+            }
 
-        if (arCameraBackground != null)
-        {
-            arCameraBackground.enabled = false;
-        }
+            if (fallbackWebCam == null)
+            {
+                fallbackWebCam = new WebCamTexture(selectedDevice, 1280, 720, 30);
+            }
+            if (!fallbackWebCam.isPlaying)
+            {
+                fallbackWebCam.Play();
+            }
 
-        EnsureFallbackWebCamQuad();
-        UpdateFallbackWebCamQuadLayout();
+            EnsureFallbackWebCamQuad();
+            UpdateFallbackWebCamQuadLayout();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[CurugNativeBridge] Fallback WebCamTexture gagal dimulai: {ex.Message}");
+            fallbackWebCamFailed = true;
+            StopFallbackWebCam();
+        }
 #endif
     }
 
@@ -563,11 +650,25 @@ public class CurugNativeBridge : MonoBehaviour
 
     private void StopFallbackWebCam(bool destroyObjects = false)
     {
+        if (fallbackWebCamCoroutine != null)
+        {
+            StopCoroutine(fallbackWebCamCoroutine);
+            fallbackWebCamCoroutine = null;
+        }
+        isStartingFallbackWebCam = false;
+
         if (fallbackWebCam != null)
         {
-            if (fallbackWebCam.isPlaying)
+            try
             {
-                fallbackWebCam.Stop();
+                if (fallbackWebCam.isPlaying)
+                {
+                    fallbackWebCam.Stop();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[CurugNativeBridge] Stop fallback WebCamTexture warning: {ex.Message}");
             }
             Destroy(fallbackWebCam);
             fallbackWebCam = null;
@@ -632,21 +733,23 @@ public class CurugNativeBridge : MonoBehaviour
     private void TriggerARSessionRestart()
     {
         if (restartSessionPending || arSession == null || !isActiveAndEnabled) return;
-        if (!isSceneActive || !isLiveCameraMode) return;
+        if (!isSceneActive || !isLiveCameraMode || !HasAndroidCameraPermission()) return;
         StartCoroutine(RestartARSessionRoutine());
     }
 
     private IEnumerator RestartARSessionRoutine()
     {
         restartSessionPending = true;
+        hasArCoreCameraFrame = false;
+        arCameraWaitTimer = 0f;
+        fallbackWebCamFailed = false;
 
-        if (arCameraBackground != null) arCameraBackground.enabled = false;
-        if (arCameraManager != null) arCameraManager.enabled = false;
-        if (arSession != null && arSession.enabled) arSession.enabled = false;
+        StopFallbackWebCam();
+        DisableARSubsystems();
 
         yield return null;
 
-        if (!isSceneActive || !isLiveCameraMode)
+        if (!isSceneActive || !isLiveCameraMode || !HasAndroidCameraPermission())
         {
             restartSessionPending = false;
             yield break;
@@ -659,29 +762,41 @@ public class CurugNativeBridge : MonoBehaviour
             yield return xrManager.InitializeLoader();
             if (xrManager.activeLoader != null)
             {
-                xrManager.StartSubsystems();
+                try
+                {
+                    xrManager.StartSubsystems();
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[CurugNativeBridge] StartSubsystems warning: {ex.Message}");
+                }
             }
         }
 
-        if (isSceneActive && isLiveCameraMode)
+        if (isSceneActive && isLiveCameraMode && HasAndroidCameraPermission())
         {
-            if (arSession != null)
+            try
             {
-                arSession.enabled = true;
-                arSession.Reset();
+                if (arSession != null)
+                {
+                    arSession.attemptUpdate = false;
+                    arSession.enabled = true;
+                }
+                if (trackedPoseDriver != null) trackedPoseDriver.enabled = true;
+                if (arPlaneManager != null) arPlaneManager.enabled = true;
+                EnsureARCameraReady();
             }
-
-            if (arCameraManager != null) arCameraManager.enabled = true;
-            if (arCameraBackground != null && !IsFallbackWebCamActive)
+            catch (Exception ex)
             {
-                arCameraBackground.enabled = true;
+                Debug.LogWarning($"[CurugNativeBridge] RestartARSession gagal, beralih ke fallback kamera: {ex.Message}");
+                restartSessionPending = false;
+                TriggerFallbackWebCam();
+                yield break;
             }
-            EnsureARCameraReady();
         }
 
         yield return null;
 
-        ApplyViewMode();
         arSessionMonitor?.EvaluateStatus();
         EmitStateSnapshot();
         restartSessionPending = false;
@@ -1386,6 +1501,29 @@ public class CurugNativeBridge : MonoBehaviour
             default:
                 return false;
         }
+    }
+
+    public static bool ShouldTriggerFallbackWebCam(
+        ARSessionState state,
+        float waitSeconds,
+        bool hasCameraPermission,
+        bool hasArCoreFrame)
+    {
+        if (!hasCameraPermission || hasArCoreFrame) return false;
+
+#pragma warning disable CS0618
+        if (state == ARSessionState.Unsupported || state == ARSessionState.NeedsInstall)
+        {
+            return true;
+        }
+
+        if (state == ARSessionState.Installing || state == ARSessionState.SessionTracking)
+        {
+            return false;
+        }
+#pragma warning restore CS0618
+
+        return waitSeconds >= ARCoreFallbackTimeoutSeconds;
     }
 
     public static bool TryParseGestureMode(string raw, out bool panMode)

@@ -267,14 +267,11 @@ public class ARPlacementController : MonoBehaviour
 
         if (touch.phase != TouchPhase.Ended || singleTouchDragged) return;
 
-        if (IsDiorama3DMode || raycastManager == null) return;
-
-        if (!raycastManager.Raycast(touch.position, hits, TrackableType.PlaneWithinPolygon))
+        if (IsDiorama3DMode || !TryRaycastPlane(touch.position, out ARRaycastHit hit))
         {
             return;
         }
 
-        ARRaycastHit hit = hits[0];
         Vector3 point = hit.pose.position;
         ARPlane hitPlane = hit.trackable as ARPlane;
 
@@ -347,16 +344,46 @@ public class ARPlacementController : MonoBehaviour
         OnOrbitChanged?.Invoke(CurrentYawDegrees);
     }
 
+    private bool TryRaycastPlane(Vector2 screenPoint, out ARRaycastHit firstHit)
+    {
+        firstHit = default;
+        if (raycastManager == null || !raycastManager.enabled) return false;
+        if (raycastManager.subsystem == null || !raycastManager.subsystem.running) return false;
+
+        try
+        {
+            hits.Clear();
+            if (raycastManager.Raycast(screenPoint, hits, TrackableType.PlaneWithinPolygon) && hits.Count > 0)
+            {
+                firstHit = hits[0];
+                return true;
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning($"[ARPlacement] Raycast dilewati: {ex.Message}");
+        }
+        return false;
+    }
+
     private void AttachAnchorIfAvailable(ARPlane plane, Pose pose)
     {
-        if (anchorManager == null || plane == null || spawnedCurug == null) return;
+        if (anchorManager == null || !anchorManager.enabled || plane == null || spawnedCurug == null) return;
+        if (anchorManager.subsystem == null || !anchorManager.subsystem.running) return;
 
         ClearActiveAnchor();
-        ARAnchor created = anchorManager.AttachAnchor(plane, pose);
-        if (created != null)
+        try
         {
-            activeAnchor = created;
-            spawnedCurug.transform.SetParent(activeAnchor.transform, worldPositionStays: true);
+            ARAnchor created = anchorManager.AttachAnchor(plane, pose);
+            if (created != null)
+            {
+                activeAnchor = created;
+                spawnedCurug.transform.SetParent(activeAnchor.transform, worldPositionStays: true);
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning($"[ARPlacement] AttachAnchor dilewati: {ex.Message}");
         }
     }
 
@@ -369,13 +396,20 @@ public class ARPlacementController : MonoBehaviour
             spawnedCurug.transform.SetParent(null, worldPositionStays: true);
         }
 
-        if (anchorManager != null)
+        try
         {
-            anchorManager.TryRemoveAnchor(activeAnchor);
+            if (anchorManager != null && anchorManager.subsystem != null && anchorManager.subsystem.running)
+            {
+                anchorManager.TryRemoveAnchor(activeAnchor);
+            }
+            else if (activeAnchor != null)
+            {
+                Destroy(activeAnchor.gameObject);
+            }
         }
-        else
+        catch (System.Exception ex)
         {
-            Destroy(activeAnchor.gameObject);
+            Debug.LogWarning($"[ARPlacement] ClearActiveAnchor warning: {ex.Message}");
         }
         activeAnchor = null;
     }
@@ -739,12 +773,11 @@ public class ARPlacementController : MonoBehaviour
             return false;
         }
 
-        if (raycastManager != null && curugPrefab != null)
+        if (curugPrefab != null)
         {
             Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            if (raycastManager.Raycast(center, hits, TrackableType.PlaneWithinPolygon))
+            if (TryRaycastPlane(center, out ARRaycastHit hit))
             {
-                ARRaycastHit hit = hits[0];
                 Spawn(hit.pose.position, hit.trackable as ARPlane, hit.pose);
                 return true;
             }

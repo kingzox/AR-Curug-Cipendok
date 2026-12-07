@@ -173,6 +173,7 @@ class CurugStateControllerTest {
 
     @Test
     fun screenTransitions_toggleUnityTouchInputCorrectly() {
+        controller.onCameraPermissionResult(true)
         controller.navigateTo(CurugScreen.ARCamera)
         assertEquals("SetInputEnabled:true", gateway.calls.last())
 
@@ -188,25 +189,37 @@ class CurugStateControllerTest {
     }
 
     @Test
-    fun cameraPermissionFlow_triggersRequestAndNotifiesUnityOnGrant() {
+    fun cameraPermissionFlow_defersARCameraUntilGrantedAndNeverActivatesEarly() {
         controller.openARCameraExperience()
         assertEquals(1, permissionRequests)
-        assertEquals(CurugScreen.ARCamera, controller.uiState.value.currentScreen)
-        assertTrue(gateway.calls.contains("PlaceAtCenterOrFallback"))
+        // Must stay on ARScanning with Unity AR scene inactive while permission dialog is open
+        assertEquals(CurugScreen.ARScanning, controller.uiState.value.currentScreen)
+        assertTrue(gateway.calls.contains("SetSceneActive:false"))
+        assertFalse(gateway.calls.contains("SetViewMode:arcamera"))
+        assertFalse(gateway.calls.contains("PlaceAtCenterOrFallback"))
 
+        gateway.calls.clear()
         controller.onCameraPermissionResult(true)
         assertTrue(controller.uiState.value.cameraPermissionGranted)
+        assertEquals(CurugScreen.ARCamera, controller.uiState.value.currentScreen)
+        assertTrue(gateway.calls.contains("SetViewMode:arcamera"))
+        assertTrue(gateway.calls.contains("SetSceneActive:true"))
+        assertTrue(gateway.calls.contains("PlaceAtCenterOrFallback"))
         assertTrue(gateway.calls.contains("NotifyCameraPermissionGranted"))
 
-        // When scanning without permission, handleARScanAction requests permission instead of navigating
-        val unpermittedController = CurugStateController(
-            gateway = FakeUnityCommandGateway(),
+        // Denying camera permission keeps scene inactive and informs user
+        val deniedGateway = FakeUnityCommandGateway()
+        val deniedController = CurugStateController(
+            gateway = deniedGateway,
             onRequestCameraPermission = { permissionRequests++ }
         )
-        unpermittedController.navigateTo(CurugScreen.ARScanning)
-        unpermittedController.handleARScanAction()
+        deniedController.openARCameraExperience()
         assertEquals(2, permissionRequests)
-        assertEquals(CurugScreen.ARScanning, unpermittedController.uiState.value.currentScreen)
+        assertEquals(CurugScreen.ARScanning, deniedController.uiState.value.currentScreen)
+        deniedController.onCameraPermissionResult(false)
+        assertEquals(CurugScreen.ARScanning, deniedController.uiState.value.currentScreen)
+        assertTrue(deniedController.uiState.value.toast?.isError == true)
+        assertFalse(deniedGateway.calls.contains("SetViewMode:arcamera"))
     }
 
     @Test

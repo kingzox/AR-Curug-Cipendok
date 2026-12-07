@@ -29,6 +29,7 @@ class CurugStateController(
 
     private var listenerJob: Job? = null
     private var offlinePromptShownForDisconnect = false
+    private var pendingCameraDestination: CurugScreen? = null
 
     val historyDepth: Int
         get() = backStack.size
@@ -188,12 +189,47 @@ class CurugStateController(
     fun onCameraPermissionResult(granted: Boolean, fromResumeCheck: Boolean = false) {
         val prev = _uiState.value.cameraPermissionGranted
         _uiState.update { it.copy(cameraPermissionGranted = granted) }
-        if (granted && (!prev || !fromResumeCheck)) {
-            gateway.notifyCameraPermissionGranted()
+
+        if (granted) {
+            val pending = pendingCameraDestination
+            pendingCameraDestination = null
+            when {
+                pending == CurugScreen.ARCamera -> {
+                    _uiState.update { it.copy(arSheetMode = ARSheetMode.WeatherControl) }
+                    navigateTo(CurugScreen.ARCamera, pushHistory = false)
+                    gateway.placeAtCenterOrFallback()
+                    gateway.notifyCameraPermissionGranted()
+                }
+                pending == CurugScreen.ARScanning -> {
+                    if (_uiState.value.currentScreen != CurugScreen.ARScanning) {
+                        navigateTo(CurugScreen.ARScanning)
+                    } else {
+                        syncUnityScreenLifecycle(CurugScreen.ARScanning)
+                    }
+                    gateway.notifyCameraPermissionGranted()
+                }
+                _uiState.value.currentScreen == CurugScreen.ARCamera ||
+                    _uiState.value.currentScreen == CurugScreen.ARScanning -> {
+                    if (!prev || !fromResumeCheck) {
+                        syncUnityScreenLifecycle(_uiState.value.currentScreen)
+                        gateway.notifyCameraPermissionGranted()
+                    }
+                }
+                !prev || !fromResumeCheck -> {
+                    gateway.notifyCameraPermissionGranted()
+                }
+            }
+            return
+        }
+
+        if (!fromResumeCheck) {
+            pendingCameraDestination = null
+            showToast("Izin kamera diperlukan untuk membuka Kamera AR", isError = true)
         }
     }
 
     fun openDiorama3DExperience() {
+        pendingCameraDestination = null
         _uiState.update { it.copy(arSheetMode = ARSheetMode.WeatherControl) }
         navigateTo(CurugScreen.Diorama3D)
         gateway.placeAtCenterOrFallback()
@@ -201,8 +237,13 @@ class CurugStateController(
 
     fun openARCameraExperience() {
         if (!_uiState.value.cameraPermissionGranted) {
+            // Jangan aktifkan Unity ARSession sebelum izin kamera diberikan (cegah crash FragmentTransaction.commit di UnityAndroidPermissions)
+            pendingCameraDestination = CurugScreen.ARCamera
+            navigateTo(CurugScreen.ARScanning)
             onRequestCameraPermission()
+            return
         }
+        pendingCameraDestination = null
         _uiState.update { it.copy(arSheetMode = ARSheetMode.WeatherControl) }
         navigateTo(CurugScreen.ARCamera)
         gateway.placeAtCenterOrFallback()
@@ -210,14 +251,19 @@ class CurugStateController(
 
     fun openARScanning() {
         if (!_uiState.value.cameraPermissionGranted) {
+            pendingCameraDestination = CurugScreen.ARScanning
+            navigateTo(CurugScreen.ARScanning)
             onRequestCameraPermission()
+            return
         }
+        pendingCameraDestination = null
         navigateTo(CurugScreen.ARScanning)
     }
 
     fun handleARScanAction() {
         val state = _uiState.value
         if (!state.cameraPermissionGranted || state.snapshot.arStatus == ARHealthStatus.NeedsPermission) {
+            pendingCameraDestination = CurugScreen.ARCamera
             onRequestCameraPermission()
             return
         }
@@ -480,13 +526,10 @@ class CurugStateController(
     }
 
     private fun syncUnityScreenLifecycle(screen: CurugScreen) {
-        val active = screen.isTransparent3DScreen
+        val wantsLiveCamera = screen == CurugScreen.ARCamera || screen == CurugScreen.ARScanning
+        val active = screen.isTransparent3DScreen && (!wantsLiveCamera || _uiState.value.cameraPermissionGranted)
         if (active) {
-            val viewMode = if (screen == CurugScreen.ARCamera || screen == CurugScreen.ARScanning) {
-                "arcamera"
-            } else {
-                "diorama3d"
-            }
+            val viewMode = if (wantsLiveCamera) "arcamera" else "diorama3d"
             gateway.setViewMode(viewMode)
         }
         gateway.setSceneActive(active)

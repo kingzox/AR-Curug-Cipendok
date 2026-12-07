@@ -337,6 +337,8 @@ public static class CurugUaaLExporter
         if (arCamMgr != null)
         {
             arCamMgr.requestedBackgroundRenderingMode = CameraBackgroundRenderingMode.BeforeOpaques;
+            // Mulai dalam keadaan nonaktif di scene agar ARCore tidak memicu izin kamera sebelum pengguna membuka Kamera AR
+            arCamMgr.enabled = false;
             EditorUtility.SetDirty(arCamMgr);
 
             arCamBg = arCamMgr.GetComponent<ARCameraBackground>();
@@ -344,9 +346,16 @@ public static class CurugUaaLExporter
             {
                 arCamBg = arCamMgr.gameObject.AddComponent<ARCameraBackground>();
             }
-            arCamBg.enabled = true;
+            arCamBg.enabled = false;
             arCamBg.useCustomMaterial = false;
             EditorUtility.SetDirty(arCamBg);
+
+            UnityEngine.InputSystem.XR.TrackedPoseDriver tpd = arCamMgr.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();
+            if (tpd != null)
+            {
+                tpd.enabled = false;
+                EditorUtility.SetDirty(tpd);
+            }
 
             Camera cam = arCamMgr.GetComponent<Camera>();
             if (cam != null)
@@ -420,6 +429,20 @@ public static class CurugUaaLExporter
         WeatherManager wm = UnityEngine.Object.FindFirstObjectByType<WeatherManager>(FindObjectsInactive.Include);
         ARPlacementController placement = UnityEngine.Object.FindFirstObjectByType<ARPlacementController>(FindObjectsInactive.Include);
         ARSession session = UnityEngine.Object.FindFirstObjectByType<ARSession>(FindObjectsInactive.Include);
+        ARPlaneManager planeMgr = UnityEngine.Object.FindFirstObjectByType<ARPlaneManager>(FindObjectsInactive.Include);
+
+        if (session != null)
+        {
+            // Jangan auto-start ARSession atau meluncurkan InstallActivity saat app dibuka di Home 2D
+            session.attemptUpdate = false;
+            session.enabled = false;
+            EditorUtility.SetDirty(session);
+        }
+        if (planeMgr != null)
+        {
+            planeMgr.enabled = false;
+            EditorUtility.SetDirty(planeMgr);
+        }
 
         if (wm != null)
         {
